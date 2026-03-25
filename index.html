@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voyager — AI Travel Planner</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Mapbox -->
+  <link href="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css" rel="stylesheet" />
+  <script src="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.js"></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════ SCROLL PROGRESS ═══════════════════════ -->
+  <div id="scroll-progress"></div>
+
+  <!-- ═══════════════════════ NAVBAR ═══════════════════════ -->
+  <nav id="navbar">
+    <div class="nav-inner">
+      <a class="nav-logo" href="#">
+        <span class="logo-icon">✦</span>
+        <span>Voyager</span>
+      </a>
+      <div class="nav-links">
+        <a href="#weather-section">Weather</a>
+        <a href="#map-section">Map</a>
+        <a href="#hotels-section">Hotels</a>
+        <a href="#favourites-section">Saved</a>
+      </div>
+      <div class="nav-actions">
+        <button id="theme-toggle" aria-label="Toggle theme" title="Toggle theme">
+          <span id="theme-icon">☀</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════════ HERO ═══════════════════════ -->
+  <section id="hero">
+    <div class="hero-bg-gradient"></div>
+    <div class="hero-orbs">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+    <div class="hero-content reveal">
+      <p class="hero-eyebrow">Your intelligent travel companion</p>
+      <h1 class="hero-title">
+        Explore the<br />
+        <em>world</em> with<br />
+        confidence.
+      </h1>
+      <p class="hero-subtitle">
+        Real-time weather, interactive maps, curated hotels —<br />
+        everything you need for the perfect journey.
+      </p>
+
+      <!-- SEARCH BAR -->
+      <div class="search-container">
+        <div class="search-box" id="search-box">
+          <span class="search-icon">⌖</span>
+          <input
+            id="city-input"
+            type="text"
+            placeholder="Search a city… e.g. Paris, Tokyo, Bali"
+            autocomplete="off"
+          />
+          <button id="search-btn" class="btn-primary">
+            <span>Explore</span>
+            <div class="ripple-container"></div>
+          </button>
+        </div>
+        <div id="search-error" class="search-error hidden">City not found. Please try again.</div>
+      </div>
+    </div>
+
+    <div class="hero-scroll-hint">
+      <span>Scroll to explore</span>
+      <div class="scroll-arrow"></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════ MAIN CONTENT ═══════════════════════ -->
+  <main id="main-content">
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="hidden">
+      <div class="loader-wrapper">
+        <div class="loader-ring"></div>
+        <p class="loader-text">Discovering <span id="loader-city">…</span></p>
+      </div>
+    </div>
+
+    <!-- ── CURRENT CITY BANNER ── -->
+    <div id="city-banner" class="hidden">
+      <div class="city-banner-inner">
+        <div>
+          <p class="city-banner-label">Currently exploring</p>
+          <h2 id="city-banner-name">—</h2>
+        </div>
+        <button id="fav-btn" class="fav-btn" title="Save to favourites" aria-label="Favourite">
+          <span class="heart-icon">♡</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ─────────────────── WEATHER ─────────────────── -->
+    <section id="weather-section" class="section">
+      <div class="section-header reveal">
+        <span class="section-tag">Live Conditions</span>
+        <h2 class="section-title">Current Weather</h2>
+      </div>
+
+      <!-- Skeleton -->
+      <div id="weather-skeleton" class="skeleton-grid hidden">
+        <div class="skeleton-card large"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+      </div>
+
+      <div id="weather-content" class="weather-grid hidden">
+        <!-- Main card -->
+        <div class="weather-main glass-card reveal">
+          <div class="weather-icon-wrap">
+            <img id="w-icon" src="" alt="weather icon" class="weather-icon float-anim" />
+          </div>
+          <div class="weather-main-info">
+            <p id="w-desc" class="w-desc">—</p>
+            <div class="temp-display">
+              <span id="w-temp" class="w-temp">—</span>
+              <span class="w-unit">°C</span>
+            </div>
+            <p id="w-feelslike" class="w-feelslike">Feels like —</p>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="weather-stat glass-card reveal stagger-1">
+          <span class="stat-icon">💧</span>
+          <p class="stat-label">Humidity</p>
+          <p id="w-humidity" class="stat-value">—</p>
+        </div>
+        <div class="weather-stat glass-card reveal stagger-2">
+          <span class="stat-icon">💨</span>
+          <p class="stat-label">Wind Speed</p>
+          <p id="w-wind" class="stat-value">—</p>
+        </div>
+        <div class="weather-stat glass-card reveal stagger-3">
+          <span class="stat-icon">🌡</span>
+          <p class="stat-label">Pressure</p>
+          <p id="w-pressure" class="stat-value">—</p>
+        </div>
+
+        <!-- Sunrise / Sunset -->
+        <div class="weather-sun glass-card reveal stagger-4">
+          <div class="sun-item">
+            <span class="sun-icon">🌅</span>
+            <div>
+              <p class="stat-label">Sunrise</p>
+              <p id="w-sunrise" class="stat-value">—</p>
+            </div>
+          </div>
+          <div class="sun-divider"></div>
+          <div class="sun-item">
+            <span class="sun-icon">🌇</span>
+            <div>
+              <p class="stat-label">Sunset</p>
+              <p id="w-sunset" class="stat-value">—</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visibility -->
+        <div class="weather-stat glass-card reveal stagger-5">
+          <span class="stat-icon">👁</span>
+          <p class="stat-label">Visibility</p>
+          <p id="w-visibility" class="stat-value">—</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─────────────────── MAP ─────────────────── -->
+    <section id="map-section" class="section section-alt">
+      <div class="section-header reveal">
+        <span class="section-tag">Interactive Map</span>
+        <h2 class="section-title">Explore the Area</h2>
+      </div>
+      <div class="map-wrapper reveal">
+        <div id="map-placeholder" class="map-placeholder">
+          <span class="map-placeholder-icon">🗺</span>
+          <p>Search a city to see the map</p>
+        </div>
+        <div id="map-container"></div>
+      </div>
+    </section>
+
+    <!-- ─────────────────── HOTELS ─────────────────── -->
+    <section id="hotels-section" class="section">
+      <div class="section-header reveal">
+        <span class="section-tag">Places to Stay</span>
+        <h2 class="section-title">Recommended Hotels</h2>
+      </div>
+
+      <!-- Skeleton -->
+      <div id="hotels-skeleton" class="hotels-skeleton-grid hidden">
+        <div class="skeleton-hotel"></div>
+        <div class="skeleton-hotel"></div>
+        <div class="skeleton-hotel"></div>
+        <div class="skeleton-hotel"></div>
+      </div>
+
+      <div id="hotels-content" class="hotels-grid hidden"></div>
+
+      <div id="hotels-placeholder" class="placeholder-msg">
+        <span>🏨</span>
+        <p>Search a city to see hotel recommendations</p>
+      </div>
+    </section>
+
+    <!-- ─────────────────── FAVOURITES ─────────────────── -->
+    <section id="favourites-section" class="section section-alt">
+      <div class="section-header reveal">
+        <span class="section-tag">My Collection</span>
+        <h2 class="section-title">Saved Destinations</h2>
+      </div>
+      <div id="favourites-content" class="favourites-grid"></div>
+      <div id="favourites-empty" class="placeholder-msg hidden">
+        <span>🌍</span>
+        <p>No favourites yet. Search a city and save it!</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ═══════════════════════ FOOTER ═══════════════════════ -->
+  <footer id="footer">
+    <div class="footer-inner">
+      <p class="footer-logo">✦ Voyager</p>
+      <p class="footer-note">Built with ♥ using OpenWeatherMap &amp; Mapbox</p>
+      <p class="footer-copy">© 2025 Voyager Travel Planner</p>
+    </div>
+  </footer>
+
+  <!-- ═══════════════════════ FAB ═══════════════════════ -->
+  <button id="fab" title="Back to top" class="hidden" aria-label="Scroll to top">↑</button>
+<script src="config.js"></script>
+<script src="script.js"></script>
+
+</body>
+</html>
